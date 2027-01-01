@@ -2561,6 +2561,7 @@ class PlayState extends MusicBeatState
 	// Keyframe cutscene made in the Cutscene Editor
 	var vibeCutscene:backend.Cutscene;
 	var vibeActors:Map<String, backend.Cutscene.CutsceneActor>;
+	var vibeAnimations:Array<backend.Cutscene.CutsceneAnimation> = [];
 	var vibeTime:Float = 0;
 	var vibeCamX:Float = 0;
 	var vibeCamY:Float = 0;
@@ -2582,6 +2583,15 @@ class PlayState extends MusicBeatState
 		if(boyfriend != null) vibeActors.set('bf', new backend.Cutscene.CutsceneActor(boyfriend));
 		if(gf != null) vibeActors.set('gf', new backend.Cutscene.CutsceneActor(gf));
 		if(dad != null) vibeActors.set('dad', new backend.Cutscene.CutsceneActor(dad));
+		vibeAnimations = [];
+		for (entry in vibeCutscene.puppets)
+		{
+			var animation = backend.Cutscene.CutsceneAnimation.create(entry, BF_X - 770, BF_Y - 100);
+			if(animation == null) continue;
+			animation.apply(0);
+			add(animation.puppet);
+			vibeAnimations.push(animation);
+		}
 		vibeCamX = FlxG.camera.scroll.x;
 		vibeCamY = FlxG.camera.scroll.y;
 		vibeCamZoom = FlxG.camera.zoom;
@@ -2594,6 +2604,9 @@ class PlayState extends MusicBeatState
 		for (name => actor in vibeActors)
 			actor.apply(vibeCutscene.sample(name, vibeTime));
 
+		for (animation in vibeAnimations)
+			animation.apply(vibeTime);
+
 		var view = vibeCutscene.sample('camera', vibeTime);
 		FlxG.camera.scroll.set(vibeCamX + view.x, vibeCamY + view.y);
 		FlxG.camera.zoom = vibeCamZoom * view.scale;
@@ -2603,6 +2616,12 @@ class PlayState extends MusicBeatState
 		if(!skip && vibeTime < vibeCutscene.length()) return;
 
 		for (actor in vibeActors) actor.restore();
+		for (animation in vibeAnimations)
+		{
+			remove(animation.puppet, true);
+			animation.puppet.destroy();
+		}
+		vibeAnimations = [];
 		FlxG.camera.scroll.set(vibeCamX, vibeCamY);
 		FlxG.camera.zoom = vibeCamZoom;
 		camHUD.visible = true;

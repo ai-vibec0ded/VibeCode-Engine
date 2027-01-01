@@ -19,6 +19,7 @@ Status: early version, build not tested yet.
 * **Psych 1.0 charts** (`psych_v1`) load directly. Custom events, characters and stages used by a chart still need their mod files.
 * **Song search**: **SEARCH** in Freeplay (or press F).
 * **Cutscene Editor**: in the editor menu. Keyframe the position, size, rotation and fade of BF, GF, the opponent and the camera. Play the song once first so the editor uses it. It saves `cutscene.json` and plays before the countdown; tap to skip.
+* **Part Animator**: in the editor menu. Build animations from the loose parts of a sprite atlas, with layers, keyframes, tweening, pivots and undo. Put `spritemap1.json` + `spritemap1.png` in `mods/images/cutscene_parts/<name>/`; add `Animation.json` (compact Adobe Animate export) to import its symbols. Saved animations can be placed in the Cutscene Editor with ADD ANIM.
 
 ## Performance
 * Rating, combo and number pop-ups are recycled instead of being created and destroyed on every hit.

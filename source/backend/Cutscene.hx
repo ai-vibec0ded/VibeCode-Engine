@@ -4,6 +4,9 @@ import haxe.Json;
 
 typedef CutsceneKey = {t:Float, x:Float, y:Float, scale:Float, angle:Float, alpha:Float};
 
+// A part animation placed in the cutscene. x/y are relative to the editor's stage (BF at 770, 100).
+typedef CutscenePuppet = {atlas:String, anim:String, x:Float, y:Float, scale:Float, start:Float, duration:Float, loop:Bool};
+
 // Keyframe cutscene, saved as data/<song>/cutscene.json.
 // x/y are offsets and scale multiplies the normal size, so it works on any stage.
 class Cutscene
@@ -11,6 +14,7 @@ class Cutscene
 	public static final TARGETS:Array<String> = ['bf', 'gf', 'dad', 'camera'];
 
 	public var tracks:Map<String, Array<CutsceneKey>> = new Map();
+	public var puppets:Array<CutscenePuppet> = [];
 
 	public function new()
 	{
@@ -22,6 +26,8 @@ class Cutscene
 		var end:Float = 0;
 		for (keys in tracks)
 			if(keys.length > 0) end = Math.max(end, keys[keys.length - 1].t);
+		for (puppet in puppets)
+			end = Math.max(end, puppet.start + puppet.duration);
 		return end;
 	}
 
@@ -88,6 +94,7 @@ class Cutscene
 				var keys:Array<CutsceneKey> = cast Reflect.field(data.tracks, name);
 				if(keys != null) cutscene.tracks.set(name, keys);
 			}
+			if(data.puppets != null) cutscene.puppets = cast data.puppets;
 			return cutscene;
 		}
 		catch(e:haxe.Exception)
@@ -109,7 +116,7 @@ class Cutscene
 
 		var data:Dynamic = {};
 		for (name in TARGETS) Reflect.setField(data, name, tracks.get(name));
-		File.saveContent('$folder/cutscene.json', Json.stringify({tracks: data}, null, '\t'));
+		File.saveContent('$folder/cutscene.json', Json.stringify({tracks: data, puppets: puppets}, null, '\t'));
 		return '$folder/cutscene.json';
 	}
 	#end
@@ -147,4 +154,47 @@ class CutsceneActor
 
 	public function restore():Void
 		apply({t: 0, x: 0, y: 0, scale: 1, angle: 0, alpha: 1});
+}
+
+// Loads and animates one CutscenePuppet
+class CutsceneAnimation
+{
+	public var entry:CutscenePuppet;
+	public var puppet:objects.Puppet;
+
+	// returns null when the parts or the animation are missing
+	public static function create(entry:CutscenePuppet, offsetX:Float = 0, offsetY:Float = 0):CutsceneAnimation
+	{
+		var library:PartLibrary = PartLibrary.load(entry.atlas);
+		var anim:PartAnim = library != null ? library.loadAnimation(entry.anim) : null;
+		if(anim == null) return null;
+
+		var result:CutsceneAnimation = new CutsceneAnimation();
+		result.entry = entry;
+		result.puppet = new objects.Puppet(library, anim);
+		result.offsetX = offsetX;
+		result.offsetY = offsetY;
+		return result;
+	}
+
+	var offsetX:Float = 0;
+	var offsetY:Float = 0;
+
+	function new() {}
+
+	public function apply(time:Float):Void
+	{
+		puppet.visible = time >= entry.start;
+		if(!puppet.visible) return;
+
+		var anim:PartAnim = puppet.anim;
+		var frame:Float = (time - entry.start) * anim.fps;
+		if(entry.loop) frame %= anim.length;
+		else frame = Math.min(frame, anim.length - 1);
+
+		puppet.originX = entry.x + offsetX;
+		puppet.originY = entry.y + offsetY;
+		puppet.size = entry.scale;
+		puppet.showFrame(Math.floor(frame));
+	}
 }

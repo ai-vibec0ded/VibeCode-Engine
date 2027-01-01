@@ -1,6 +1,7 @@
 package states.editors;
 
 import backend.Cutscene;
+import backend.PartLibrary;
 import objects.Character;
 
 // Touch friendly keyframe editor. Every change writes a keyframe at the current time.
@@ -14,6 +15,7 @@ class CutsceneEditorState extends MusicBeatState
 	var camUI:FlxCamera;
 	var baseZoom:Float = 0.55;
 
+	var animations:Array<CutsceneAnimation> = []; // same order as cutscene.puppets, null if missing
 	var target:Int = 0;
 	var time:Float = 0;
 	var playing:Bool = false;
@@ -44,12 +46,12 @@ class CutsceneEditorState extends MusicBeatState
 		addCharacter('dad', 100, 100, data != null ? data.player2 : 'dad', false);
 		addCharacter('bf', 770, 100, data != null ? data.player1 : 'bf', true);
 
-		info = new FlxText(16, 130, FlxG.width - 32, '', 20);
+		info = new FlxText(16, 176, FlxG.width - 32, '', 20);
 		info.setFormat(Paths.font('vcr.ttf'), 20, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		info.cameras = [camUI];
 		add(info);
 
-		addButton(0, 0, 'TARGET', function() target = (target + 1) % Cutscene.TARGETS.length);
+		addButton(0, 0, 'TARGET', function() target = (target + 1) % (Cutscene.TARGETS.length + cutscene.puppets.length));
 		addButton(1, 0, 'TIME -', function() time = Math.max(0, time - 0.5));
 		addButton(2, 0, 'TIME +', function() time += 0.5);
 		addButton(3, 0, 'PLAY', function()
@@ -65,11 +67,108 @@ class CutsceneEditorState extends MusicBeatState
 		addButton(2, 1, 'TURN -', function() edit(0, 0, 0, -15, 0));
 		addButton(3, 1, 'TURN +', function() edit(0, 0, 0, 15, 0));
 		addButton(4, 1, 'FADE', function() edit(0, 0, 0, 0, -0.25));
-		addButton(5, 1, 'DEL KEY', function() cutscene.removeKey(Cutscene.TARGETS[target], time));
+		addButton(5, 1, 'DEL KEY', function()
+		{
+			var entry = selectedPuppet();
+			if(entry == null) cutscene.removeKey(Cutscene.TARGETS[target], time);
+			else
+			{
+				cutscene.puppets.remove(entry);
+				target = 0;
+				rebuildAnimations();
+			}
+		});
+
+		addButton(0, 2, 'ADD ANIM', addAnimation);
+		addButton(1, 2, 'CHANGE', changeAnimation);
+		addButton(2, 2, 'START', function()
+		{
+			var entry = selectedPuppet();
+			if(entry != null) entry.start = time;
+		});
+		addButton(3, 2, 'LOOP', function()
+		{
+			var entry = selectedPuppet();
+			if(entry != null) entry.loop = !entry.loop;
+		});
+		addButton(4, 2, 'PARTS', function()
+		{
+			#if sys
+			if(cutscene.length() > 0) save(); // don't lose the work when leaving
+			#end
+			MusicBeatState.switchState(new PartAnimatorState());
+		});
+		rebuildAnimations();
 
 		FlxG.mouse.visible = true;
 		super.create();
 		refresh();
+	}
+
+	// every saved animation as [atlas, name]
+	function savedAnimations():Array<Array<String>>
+	{
+		var result:Array<Array<String>> = [];
+		var atlases:Array<String> = [for (name in PartLibrary.folders().keys()) name];
+		atlases.sort(Reflect.compare);
+		for (atlas in atlases)
+		{
+			var library:PartLibrary = PartLibrary.load(atlas);
+			if(library == null) continue;
+			for (name in library.animations()) result.push([atlas, name]);
+		}
+		return result;
+	}
+
+	function selectedPuppet():CutscenePuppet
+		return target >= Cutscene.TARGETS.length ? cutscene.puppets[target - Cutscene.TARGETS.length] : null;
+
+	function addAnimation():Void
+	{
+		var saved = savedAnimations();
+		if(saved.length == 0)
+		{
+			CoolUtil.showPopUp('Make and save one in the Part Animator first (PARTS button).', 'No animations');
+			return;
+		}
+		var entry:CutscenePuppet = {atlas: saved[0][0], anim: saved[0][1], x: 640, y: 360, scale: 1, start: time, duration: 1, loop: false};
+		cutscene.puppets.push(entry);
+		target = Cutscene.TARGETS.length + cutscene.puppets.length - 1;
+		rebuildAnimations();
+	}
+
+	function changeAnimation():Void
+	{
+		var entry = selectedPuppet();
+		var saved = savedAnimations();
+		if(entry == null || saved.length == 0) return;
+
+		var current:Int = -1;
+		for (i in 0...saved.length)
+			if(saved[i][0] == entry.atlas && saved[i][1] == entry.anim) current = i;
+		var next = saved[(current + 1) % saved.length];
+		entry.atlas = next[0];
+		entry.anim = next[1];
+		rebuildAnimations();
+	}
+
+	function rebuildAnimations():Void
+	{
+		for (animation in animations)
+		{
+			if(animation == null) continue;
+			remove(animation.puppet, true);
+			animation.puppet.destroy();
+		}
+		animations = [];
+		for (entry in cutscene.puppets)
+		{
+			var animation = CutsceneAnimation.create(entry);
+			animations.push(animation);
+			if(animation == null) continue;
+			entry.duration = animation.puppet.anim.duration(); // it may have been edited since
+			add(animation.puppet);
+		}
 	}
 
 	function addCharacter(name:String, x:Float, y:Float, character:String, isPlayer:Bool):Void
@@ -92,6 +191,15 @@ class CutsceneEditorState extends MusicBeatState
 
 	function edit(x:Float, y:Float, scale:Float, angle:Float, alpha:Float):Void
 	{
+		var entry = selectedPuppet();
+		if(entry != null) // animations are placed, not keyframed
+		{
+			entry.x += x;
+			entry.y += y;
+			entry.scale = Math.max(0.1, entry.scale + scale);
+			return;
+		}
+
 		var name:String = Cutscene.TARGETS[target];
 		var key = cutscene.sample(name, time);
 		key.x += x;
@@ -123,9 +231,18 @@ class CutsceneEditorState extends MusicBeatState
 		camGame.scroll.set(view.x, view.y);
 		camGame.zoom = baseZoom * view.scale;
 
-		var name:String = Cutscene.TARGETS[target];
-		var times:Array<String> = [for (key in cutscene.tracks.get(name)) '${key.t}s'];
-		info.text = '$song | ${name.toUpperCase()} | time ${time}s\nkeys: ${times.join(" ")}\nDrag to move. Every change adds a keyframe.';
+		for (animation in animations)
+			if(animation != null) animation.apply(time);
+
+		var entry = selectedPuppet();
+		if(entry == null)
+		{
+			var name:String = Cutscene.TARGETS[target];
+			var times:Array<String> = [for (key in cutscene.tracks.get(name)) '${key.t}s'];
+			info.text = '$song | ${name.toUpperCase()} | time ${time}s\nkeys: ${times.join(" ")}\nDrag to move. Every change adds a keyframe.';
+		}
+		else
+			info.text = '$song | ANIM ${entry.atlas}/${entry.anim} | time ${time}s\nstarts at ${entry.start}s | loop ${entry.loop ? "on" : "off"}\nDrag to move, SIZE to scale, DEL KEY removes it.';
 		if(playing) info.text = 'Playing ${Math.floor(time * 10) / 10}s';
 	}
 
@@ -154,7 +271,7 @@ class CutsceneEditorState extends MusicBeatState
 						button.action();
 						break;
 					}
-				dragging = !tapped && FlxG.mouse.screenY > 230;
+				dragging = !tapped && FlxG.mouse.screenY > 270;
 				lastX = FlxG.mouse.screenX;
 				lastY = FlxG.mouse.screenY;
 			}
@@ -169,7 +286,7 @@ class CutsceneEditorState extends MusicBeatState
 				if(dx != 0 || dy != 0)
 				{
 					// dragging the camera moves the view with your finger
-					var direction:Float = Cutscene.TARGETS[target] == 'camera' ? -1 : 1;
+					var direction:Float = selectedPuppet() == null && Cutscene.TARGETS[target] == 'camera' ? -1 : 1;
 					edit(dx * direction / camGame.zoom, dy * direction / camGame.zoom, 0, 0, 0);
 				}
 			}
