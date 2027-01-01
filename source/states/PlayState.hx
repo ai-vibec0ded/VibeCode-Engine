@@ -299,7 +299,7 @@ class PlayState extends MusicBeatState
 		instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay');
-		if(ClientPrefs.data.renderVideo && !isStoryMode && !chartingMode) startRendering();
+		if(ClientPrefs.data.renderVideo && !isStoryMode && !chartingMode && SONG != null) startRendering();
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
 
 		// var gameCam:FlxCamera = FlxG.camera;
@@ -572,7 +572,7 @@ class PlayState extends MusicBeatState
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
-		botplayTxt.visible = cpuControlled;
+		botplayTxt.visible = cpuControlled && !rendering;
 		uiGroup.add(botplayTxt);
 
 		if(ClientPrefs.data.vibeMeter && !ClientPrefs.data.hideHud && !cpuControlled)
@@ -1745,7 +1745,7 @@ class PlayState extends MusicBeatState
 
 		// rendering has no audio clock, so the song ends by position
 		if (rendering && !startingSong && !endingSong && Conductor.songPosition >= songLength)
-			finishSong();
+			finishSong(true);
 
 		if (startingSong)
 		{
