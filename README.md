@@ -12,7 +12,7 @@ Status: early version, build not tested yet.
 * **AI Coach**: tips in the pause menu about your weakest arrow and early or late hits. It is rule-based and runs on your device, not a language model.
 * **VBC charts**: a compact binary chart format. Use **Save VBC** in the Chart Editor, or run `python tools/json2vbc.py chart.json`. Put `name.vbc` where `name.json` would go; if both exist in the same place, `.vbc` wins, so re-export after editing the JSON. `events.json` can stay as it is. It shrinks files only: note count is still limited by your device's RAM.
 
-* **Video Rendering (beta)**: turn on **Render Video** in Graphics, then play a song from Freeplay. Botplay plays it and the video is saved in `renders/`, without audio. Desktop needs FFmpeg; Android uses the phone's encoder. **Render Half Resolution** gives 360p instead of 720p. Turn the option off to play normally.
+* **Video Rendering (beta)**: turn on **Render Video** in Options > Video Rendering, then play a song from Freeplay. Botplay plays it and the video is saved in `renders/`, without audio. Desktop needs FFmpeg; Android uses the phone's encoder. **Half Resolution** gives 360p instead of 720p. Turn the option off to play normally.
 
 ## Performance
 * Rating, combo and number pop-ups are recycled instead of being created and destroyed on every hit.

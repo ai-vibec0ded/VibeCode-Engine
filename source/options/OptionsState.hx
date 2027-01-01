@@ -18,6 +18,9 @@ class OptionsState extends MusicBeatState
 		'Graphics',
 		'Visuals and UI',
 		'Gameplay',
+		#if (android || desktop)
+		'Video Rendering',
+		#end
 
 		#if mobile
 		'Mobile Options'
@@ -47,6 +50,10 @@ class OptionsState extends MusicBeatState
 				openSubState(new options.VisualsUISubState());
 			case 'Gameplay':
 				openSubState(new options.GameplaySettingsSubState());
+			#if (android || desktop)
+			case 'Video Rendering':
+				openSubState(new options.RenderingSettingsSubState());
+			#end
 			case 'Adjust Delay and Combo':
 				MusicBeatState.switchState(new options.NoteOffsetState());
 			
@@ -90,7 +97,7 @@ class OptionsState extends MusicBeatState
 		{
 			var optionText:Alphabet = new Alphabet(0, 0, options[i], true);
 			optionText.screenCenter();
-			optionText.y += (100 * (i - (options.length / 2))) + 50;
+			optionText.y += (82 * (i - (options.length / 2))) + 40; // tighter, so 8 entries fit
 			grpOptions.add(optionText);
 		}
 
