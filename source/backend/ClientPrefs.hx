@@ -40,6 +40,9 @@ import states.TitleState;
 	public var camZooms:Bool = true;
 	public var hideHud:Bool = false;
 	public var vibeMeter:Bool = true;
+	public var vibeTrail:Bool = true;
+	public var potatoMode:Bool = false;
+	public var potatoBackup:Array<Dynamic> = null; // settings to restore when Potato Mode is turned off
 	public var noteOffset:Int = 0;
 	public var arrowRGB:Array<Array<FlxColor>> = [
 		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],

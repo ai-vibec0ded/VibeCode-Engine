@@ -83,6 +83,12 @@ class VisualsUISubState extends BaseOptionsMenu
 			'vibeMeter',
 			'bool');
 		addOption(option);
+
+		var option:Option = new Option('Vibe Trail',
+			'Afterimages behind your character during VIBE MODE.\nNeeds Vibe Meter, and is off in Low Quality.',
+			'vibeTrail',
+			'bool');
+		addOption(option);
 		
 		var option:Option = new Option('Time Bar:',
 			"What should the Time Bar display?",

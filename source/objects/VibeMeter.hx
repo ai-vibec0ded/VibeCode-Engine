@@ -10,14 +10,18 @@ class VibeMeter extends FlxSpriteGroup
 
 	public var charge(default, null):Float = 0;
 	public var active_vibe(get, never):Bool;
+	public var streak(default, null):Int = 0;
+	public var best(default, null):Int = 0;
 
 	var fill:FlxSprite;
 	var label:FlxText;
+	var bestLabel:FlxText;
 	var hue:Float = 0;
 
-	public function new(x:Float, y:Float)
+	public function new(x:Float, y:Float, best:Int = 0)
 	{
 		super(x, y);
+		this.best = best;
 
 		add(new FlxSprite().makeGraphic(WIDTH + 6, HEIGHT + 6, FlxColor.BLACK));
 
@@ -29,6 +33,10 @@ class VibeMeter extends FlxSpriteGroup
 		label.setFormat(Paths.font("vcr.ttf"), 18, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(label);
 
+		bestLabel = new FlxText(0, HEIGHT + 8, WIDTH + 6, '', 14);
+		bestLabel.setFormat(Paths.font("vcr.ttf"), 14, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		add(bestLabel);
+
 		refresh();
 	}
 
@@ -38,7 +46,14 @@ class VibeMeter extends FlxSpriteGroup
 	// returns true only on the hit that turns VIBE MODE on
 	public function hit():Bool
 	{
-		if(active_vibe) return false;
+		streak++;
+		if(streak > best) best = streak;
+
+		if(active_vibe)
+		{
+			updateText();
+			return false;
+		}
 		charge = Math.min(1, charge + GAIN);
 		if(charge > 0.999) charge = 1;
 		refresh();
@@ -48,6 +63,7 @@ class VibeMeter extends FlxSpriteGroup
 	public function miss():Void
 	{
 		charge = 0;
+		streak = 0;
 		refresh();
 	}
 
@@ -56,7 +72,13 @@ class VibeMeter extends FlxSpriteGroup
 		fill.scale.x = charge;
 		fill.color = 0xFF00C2FF;
 		label.color = FlxColor.WHITE;
-		label.text = active_vibe ? 'VIBE MODE!' : 'VIBE';
+		updateText();
+	}
+
+	function updateText():Void
+	{
+		label.text = (active_vibe ? 'VIBE MODE!' : 'VIBE') + (streak > 0 ? ' x$streak' : '');
+		bestLabel.text = 'BEST: $best';
 	}
 
 	override function update(elapsed:Float)

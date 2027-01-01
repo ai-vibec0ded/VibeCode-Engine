@@ -576,7 +576,7 @@ class PlayState extends MusicBeatState
 
 		if(ClientPrefs.data.vibeMeter && !ClientPrefs.data.hideHud && !cpuControlled)
 		{
-			vibeMeter = new objects.VibeMeter(20, FlxG.height * 0.5);
+			vibeMeter = new objects.VibeMeter(20, FlxG.height * 0.5, getVibeBest());
 			uiGroup.add(vibeMeter);
 		}
 		if(ClientPrefs.data.downScroll)
@@ -2335,6 +2335,39 @@ class PlayState extends MusicBeatState
 
 
 	public var transitioning = false;
+	function startVibeTrail():Void
+	{
+		if(!ClientPrefs.data.vibeTrail || ClientPrefs.data.lowQuality || boyfriend == null || vibeTrail != null) return;
+		vibeTrail = new flixel.addons.effects.FlxTrail(boyfriend, null, 4, 3, 0.35, 0.07);
+		insert(members.indexOf(boyfriendGroup), vibeTrail);
+	}
+
+	function stopVibeTrail():Void
+	{
+		if(vibeTrail == null) return;
+		remove(vibeTrail, true);
+		vibeTrail.destroy();
+		vibeTrail = null;
+	}
+
+	// longest vibe streak per song and difficulty
+	function getVibeBest():Int
+	{
+		var scores:Map<String, Int> = FlxG.save.data.vibeBest;
+		var key:String = songName + Difficulty.getFilePath();
+		return (scores != null && scores.exists(key)) ? scores.get(key) : 0;
+	}
+
+	function saveVibeBest():Void
+	{
+		if(vibeMeter == null || practiceMode || vibeMeter.best <= getVibeBest()) return;
+		var scores:Map<String, Int> = FlxG.save.data.vibeBest;
+		if(scores == null) scores = new Map<String, Int>();
+		scores.set(songName + Difficulty.getFilePath(), vibeMeter.best);
+		FlxG.save.data.vibeBest = scores;
+		FlxG.save.flush();
+	}
+
 	public function endSong()
 	{
 		#if mobile
@@ -2386,6 +2419,7 @@ class PlayState extends MusicBeatState
 			var percent:Float = ratingPercent;
 			if(Math.isNaN(percent)) percent = 0;
 			Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent);
+			saveVibeBest();
 			#end
 			playbackRate = 1;
 
@@ -2475,6 +2509,7 @@ class PlayState extends MusicBeatState
 	// Stores HUD Objects in a Group
 	public var uiGroup:FlxSpriteGroup;
 	public var vibeMeter:objects.VibeMeter;
+	var vibeTrail:flixel.addons.effects.FlxTrail;
 	// Stores Note Objects in a Group
 	public var noteGroup:FlxTypedGroup<FlxBasic>;
 
@@ -2875,7 +2910,11 @@ class PlayState extends MusicBeatState
 	function noteMissCommon(direction:Int, note:Note = null)
 	{
 		// score and data
-		if(vibeMeter != null) vibeMeter.miss();
+		if(vibeMeter != null)
+		{
+			vibeMeter.miss();
+			stopVibeTrail();
+		}
 
 		var subtract:Float = 0.05;
 		if(note != null) subtract = note.missHealth;
@@ -3068,7 +3107,11 @@ class PlayState extends MusicBeatState
 			combo++;
 			if(combo > 9999) combo = 9999;
 			popUpScore(note);
-			if(vibeMeter != null && !cpuControlled && vibeMeter.hit()) callOnScripts('onVibeMode');
+			if(vibeMeter != null && !cpuControlled && vibeMeter.hit())
+			{
+				startVibeTrail();
+				callOnScripts('onVibeMode');
+			}
 		}
 		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
 		if (guitarHeroSustains && note.isSustainNote) gainHealth = false;

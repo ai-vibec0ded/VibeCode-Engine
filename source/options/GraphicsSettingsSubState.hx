@@ -18,6 +18,13 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		boyfriend.animation.finishCallback = function (name:String) boyfriend.dance();
 		boyfriend.visible = false;
 
+		var option:Option = new Option('Potato Mode',
+			'One switch for weak phones: turns on Low Quality and\nturns off Anti-Aliasing, Shaders and Note Splashes.',
+			'potatoMode',
+			'bool');
+		option.onChange = onChangePotatoMode;
+		addOption(option);
+
 		//I'd suggest using "Low Quality" as an example for making your own option since it is the simplest here
 		var option:Option = new Option('Low Quality', //Name
 			'If checked, disables some background details,\ndecreases loading times and improves performance.', //Description
@@ -62,6 +69,29 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 
 		super();
 		insert(1, boyfriend);
+	}
+
+	function onChangePotatoMode()
+	{
+		var data = ClientPrefs.data;
+		if(data.potatoMode)
+		{
+			data.potatoBackup = [data.lowQuality, data.antialiasing, data.shaders, data.splashAlpha];
+			data.lowQuality = true;
+			data.antialiasing = false;
+			data.shaders = false;
+			data.splashAlpha = 0;
+		}
+		else if(data.potatoBackup != null)
+		{
+			data.lowQuality = data.potatoBackup[0];
+			data.antialiasing = data.potatoBackup[1];
+			data.shaders = data.potatoBackup[2];
+			data.splashAlpha = data.potatoBackup[3];
+			data.potatoBackup = null;
+		}
+		onChangeAntiAliasing();
+		reloadCheckboxes();
 	}
 
 	function onChangeAntiAliasing()

@@ -6,6 +6,9 @@ Status: early version, build not tested yet.
 
 ## VibeCode features
 * **Vibe Meter**: hit 25 notes without missing to enter VIBE MODE (color-cycling meter and HUD beat bump). Visual only. Toggle it in Visuals and UI. Lua/HScript callback: `onVibeMode`.
+* **Vibe Trail**: afterimages behind your character during VIBE MODE. Toggle it in Visuals and UI.
+* **Vibe Streak**: current and best streak under the meter, saved per song and difficulty when you finish a song.
+* **Potato Mode**: one switch in Graphics for low-end phones. Turning it off restores your previous settings.
 
 ## Template Credits:
 * Ali Alafandy - Templator.
