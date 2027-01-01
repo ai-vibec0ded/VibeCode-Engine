@@ -4,6 +4,9 @@ A vibecoded FNF engine, based on Psych Engine 0.7.3 (template with mobile suppor
 
 Status: early version, build not tested yet.
 
+## VibeCode features
+* **Vibe Meter**: hit 25 notes without missing to enter VIBE MODE (color-cycling meter and HUD beat bump). Visual only. Toggle it in Visuals and UI. Lua/HScript callback: `onVibeMode`.
+
 ## Template Credits:
 * Ali Alafandy - Templator.
 

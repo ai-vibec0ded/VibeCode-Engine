@@ -77,6 +77,12 @@ class VisualsUISubState extends BaseOptionsMenu
 			'hideHud',
 			'bool');
 		addOption(option);
+
+		var option:Option = new Option('Vibe Meter',
+			'Fills up as you hit notes. Fill it to enter VIBE MODE!',
+			'vibeMeter',
+			'bool');
+		addOption(option);
 		
 		var option:Option = new Option('Time Bar:',
 			"What should the Time Bar display?",

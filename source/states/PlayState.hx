@@ -573,6 +573,12 @@ class PlayState extends MusicBeatState
 		botplayTxt.borderSize = 1.25;
 		botplayTxt.visible = cpuControlled;
 		uiGroup.add(botplayTxt);
+
+		if(ClientPrefs.data.vibeMeter && !ClientPrefs.data.hideHud && !cpuControlled)
+		{
+			vibeMeter = new objects.VibeMeter(20, FlxG.height * 0.5);
+			uiGroup.add(vibeMeter);
+		}
 		if(ClientPrefs.data.downScroll)
 			botplayTxt.y = timeBar.y - 78;
 
@@ -2468,6 +2474,7 @@ class PlayState extends MusicBeatState
 	public var comboGroup:FlxSpriteGroup;
 	// Stores HUD Objects in a Group
 	public var uiGroup:FlxSpriteGroup;
+	public var vibeMeter:objects.VibeMeter;
 	// Stores Note Objects in a Group
 	public var noteGroup:FlxTypedGroup<FlxBasic>;
 
@@ -2868,6 +2875,8 @@ class PlayState extends MusicBeatState
 	function noteMissCommon(direction:Int, note:Note = null)
 	{
 		// score and data
+		if(vibeMeter != null) vibeMeter.miss();
+
 		var subtract:Float = 0.05;
 		if(note != null) subtract = note.missHealth;
 
@@ -3059,6 +3068,7 @@ class PlayState extends MusicBeatState
 			combo++;
 			if(combo > 9999) combo = 9999;
 			popUpScore(note);
+			if(vibeMeter != null && !cpuControlled && vibeMeter.hit()) callOnScripts('onVibeMode');
 		}
 		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
 		if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
@@ -3166,6 +3176,10 @@ class PlayState extends MusicBeatState
 
 		iconP1.updateHitbox();
 		iconP2.updateHitbox();
+
+		// VIBE MODE: small HUD bump on every beat
+		if(vibeMeter != null && vibeMeter.active_vibe && camZooming && ClientPrefs.data.camZooms)
+			camHUD.zoom += 0.015;
 
 		characterBopper(curBeat);
 
