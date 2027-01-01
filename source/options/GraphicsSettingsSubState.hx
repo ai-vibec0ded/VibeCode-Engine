@@ -19,7 +19,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		boyfriend.visible = false;
 
 		var option:Option = new Option('Potato Mode',
-			'One switch for weak phones: turns on Low Quality and\nturns off Anti-Aliasing, Shaders and Note Splashes.',
+			'One switch for weak phones: turns on Low Quality and\nGPU Caching, turns off Anti-Aliasing, Shaders and Splashes.',
 			'potatoMode',
 			'bool');
 		option.onChange = onChangePotatoMode;
@@ -76,7 +76,8 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		var data = ClientPrefs.data;
 		if(data.potatoMode)
 		{
-			data.potatoBackup = [data.lowQuality, data.antialiasing, data.shaders, data.splashAlpha];
+			data.potatoBackup = [data.lowQuality, data.antialiasing, data.shaders, data.splashAlpha, data.cacheOnGPU];
+			data.cacheOnGPU = true; // keeps textures on the GPU to save RAM
 			data.lowQuality = true;
 			data.antialiasing = false;
 			data.shaders = false;
@@ -88,6 +89,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			data.antialiasing = data.potatoBackup[1];
 			data.shaders = data.potatoBackup[2];
 			data.splashAlpha = data.potatoBackup[3];
+			data.cacheOnGPU = data.potatoBackup[4];
 			data.potatoBackup = null;
 		}
 		onChangeAntiAliasing();
