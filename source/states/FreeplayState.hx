@@ -47,6 +47,7 @@ class FreeplayState extends MusicBeatState
 	var bottomBG:FlxSprite;
 
 	var player:MusicPlayer;
+	var searchButton:FlxText;
 
 	override function create()
 	{
@@ -175,6 +176,11 @@ class FreeplayState extends MusicBeatState
 		
 		player = new MusicPlayer(this);
 		add(player);
+
+		searchButton = new FlxText(FlxG.width - 270, 80, 260, 'SEARCH' #if desktop + ' [F]' #end, 32);
+		searchButton.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.YELLOW, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		searchButton.scrollFactor.set();
+		add(searchButton);
 		
 		changeSelection();
 		updateTexts();
@@ -299,6 +305,20 @@ class FreeplayState extends MusicBeatState
 				changeDiff(1);
 				_updateSongLastDifficulty();
 			}
+		}
+
+		if(!player.playingMusic && (FlxG.keys.justPressed.F || (FlxG.mouse.justPressed && FlxG.mouse.overlaps(searchButton))))
+		{
+			persistentUpdate = false;
+			#if mobile
+			removeTouchPad();
+			#end
+			openSubState(new substates.SongSearchSubState([for (song in songs) song.songName], function(index:Int)
+			{
+				curSelected = index;
+				lerpSelected = index;
+			}));
+			return;
 		}
 
 		if (controls.BACK)

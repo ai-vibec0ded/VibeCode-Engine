@@ -16,6 +16,10 @@ Status: early version, build not tested yet.
 
 * **VibeBot**: an offline chat bot, opened with **CHAT BOT** in the main menu. It is scripted, not a real AI: replies are mixed from prewritten parts, giving over 100,000 combinations.
 
+* **Psych 1.0 charts** (`psych_v1`) load directly. Custom events, characters and stages used by a chart still need their mod files.
+* **Song search**: **SEARCH** in Freeplay (or press F).
+* **Cutscene Editor**: in the editor menu. Keyframe the position, size, rotation and fade of BF, GF, the opponent and the camera. Play the song once first so the editor uses it. It saves `cutscene.json` and plays before the countdown; tap to skip.
+
 ## Performance
 * Rating, combo and number pop-ups are recycled instead of being created and destroyed on every hit.
 

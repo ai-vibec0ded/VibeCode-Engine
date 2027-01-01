@@ -171,6 +171,32 @@ class Song
 
 	public static function parseJSONshit(rawJson:String):SwagSong
 	{
-		return cast Json.parse(rawJson).song;
+		var data:Dynamic = Json.parse(rawJson);
+		var song:Dynamic = data.song;
+		if(song == null || Std.isOfType(song, String)) song = data; // Psych 1.0 has no "song" wrapper
+		convertPsych1(song);
+		return cast song;
+	}
+
+	// Psych 1.0 charts: lanes 0-3 are always the player and 4-7 the opponent.
+	// This engine counts lanes from the side given by mustHitSection.
+	static function convertPsych1(song:Dynamic):Void
+	{
+		var format:String = song.format;
+		if(format == null || !StringTools.startsWith(format, 'psych_v1')) return;
+
+		var sections:Array<Dynamic> = song.notes;
+		if(sections != null)
+			for (section in sections)
+			{
+				if(section.mustHitSection == true) continue;
+				var notes:Array<Dynamic> = section.sectionNotes;
+				for (note in notes)
+				{
+					var lane:Int = Std.int(note[1]);
+					if(lane >= 0 && lane < 8) note[1] = (lane + 4) % 8;
+				}
+			}
+		Reflect.deleteField(song, 'format'); // never convert twice
 	}
 }

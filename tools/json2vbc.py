@@ -41,7 +41,20 @@ def convert_old_events(song):
             section["sectionNotes"] = kept
 
 
+def convert_psych_v1(song):
+    """Psych 1.0 lanes are absolute; older charts count from mustHitSection."""
+    if not str(song.get("format", "")).startswith("psych_v1"):
+        return
+    for section in song.get("notes", []):
+        if not section.get("mustHitSection"):
+            for note in section.get("sectionNotes", []):
+                if 0 <= note[1] < 8:
+                    note[1] = (int(note[1]) + 4) % 8
+    del song["format"]
+
+
 def encode(song):
+    convert_psych_v1(song)
     convert_old_events(song)
     lanes, times, sustains, kinds = (io.BytesIO() for _ in range(4))
     types, sections, last = [], [], 0
@@ -77,7 +90,8 @@ def main():
     target = sys.argv[2] if len(sys.argv) > 2 else source.rsplit(".", 1)[0] + ".vbc"
     with open(source, encoding="utf-8-sig") as f:
         text = f.read()
-    song = json.JSONDecoder().raw_decode(text.strip())[0]["song"]
+    data = json.JSONDecoder().raw_decode(text.strip())[0]
+    song = data["song"] if isinstance(data.get("song"), dict) else data
     data = encode(song)
     with open(target, "wb") as f:
         f.write(data)

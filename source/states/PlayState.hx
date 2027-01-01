@@ -635,7 +635,7 @@ class PlayState extends MusicBeatState
 		mobileControls.onButtonUp.add(onButtonRelease);
 		#end
 
-		startCallback();
+		if(!startVibeCutscene()) startCallback();
 		RecalculateRating();
 
 		FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
@@ -1692,6 +1692,7 @@ class PlayState extends MusicBeatState
 		callOnScripts('onUpdate', [elapsed]);
 
 		super.update(elapsed);
+		if(vibeCutscene != null) updateVibeCutscene(elapsed);
 
 		setOnScripts('curDecStep', curDecStep);
 		setOnScripts('curDecBeat', curDecBeat);
@@ -2555,6 +2556,60 @@ class PlayState extends MusicBeatState
 			Paths.image(uiPrefix + rating.image + uiSuffix);
 		for (i in 0...10)
 			Paths.image(uiPrefix + 'num' + i + uiSuffix);
+	}
+
+	// Keyframe cutscene made in the Cutscene Editor
+	var vibeCutscene:backend.Cutscene;
+	var vibeActors:Map<String, backend.Cutscene.CutsceneActor>;
+	var vibeTime:Float = 0;
+	var vibeCamX:Float = 0;
+	var vibeCamY:Float = 0;
+	var vibeCamZoom:Float = 1;
+
+	function startVibeCutscene():Bool
+	{
+		if(seenCutscene || chartingMode || rendering) return false;
+		vibeCutscene = backend.Cutscene.load(SONG.song);
+		if(vibeCutscene == null || vibeCutscene.length() <= 0)
+		{
+			vibeCutscene = null;
+			return false;
+		}
+
+		inCutscene = true;
+		camHUD.visible = false;
+		vibeActors = new Map();
+		if(boyfriend != null) vibeActors.set('bf', new backend.Cutscene.CutsceneActor(boyfriend));
+		if(gf != null) vibeActors.set('gf', new backend.Cutscene.CutsceneActor(gf));
+		if(dad != null) vibeActors.set('dad', new backend.Cutscene.CutsceneActor(dad));
+		vibeCamX = FlxG.camera.scroll.x;
+		vibeCamY = FlxG.camera.scroll.y;
+		vibeCamZoom = FlxG.camera.zoom;
+		return true;
+	}
+
+	function updateVibeCutscene(elapsed:Float):Void
+	{
+		vibeTime += elapsed;
+		for (name => actor in vibeActors)
+			actor.apply(vibeCutscene.sample(name, vibeTime));
+
+		var view = vibeCutscene.sample('camera', vibeTime);
+		FlxG.camera.scroll.set(vibeCamX + view.x, vibeCamY + view.y);
+		FlxG.camera.zoom = vibeCamZoom * view.scale;
+
+		// tap or press Enter to skip
+		var skip:Bool = vibeTime > 0.5 && (FlxG.mouse.justPressed || FlxG.keys.justPressed.ENTER);
+		if(!skip && vibeTime < vibeCutscene.length()) return;
+
+		for (actor in vibeActors) actor.restore();
+		FlxG.camera.scroll.set(vibeCamX, vibeCamY);
+		FlxG.camera.zoom = vibeCamZoom;
+		camHUD.visible = true;
+		inCutscene = false;
+		seenCutscene = true;
+		vibeCutscene = null;
+		startCallback();
 	}
 
 	// Video rendering
