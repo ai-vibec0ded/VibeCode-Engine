@@ -21,7 +21,7 @@ on:
 
 env:
   HAXE_VERSION: 4.3.2
-  PROJECT_NAME: PsychEngine
+  PROJECT_NAME: VibeCodeEngine
   ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
 
 jobs:
