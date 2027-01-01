@@ -96,6 +96,17 @@ class Song
 		
 		var formattedFolder:String = Paths.formatToSongPath(folder);
 		var formattedSong:String = Paths.formatToSongPath(jsonInput);
+		// .vbc charts take priority over .json in the same place
+		#if sys
+		var vbc:haxe.io.Bytes = findVbc(formattedFolder + '/' + formattedSong);
+		if(vbc != null) {
+			var vbcSong:Dynamic = VBC.decode(vbc);
+			if(jsonInput != 'events') StageData.loadDirectory(vbcSong);
+			onLoadJson(vbcSong);
+			return vbcSong;
+		}
+		#end
+
 		#if MODS_ALLOWED
 		var moddyFile:String = Paths.modsJson(formattedFolder + '/' + formattedSong);
 		if(FileSystem.exists(moddyFile)) {
@@ -141,6 +152,22 @@ class Song
 		onLoadJson(songJson);
 		return songJson;
 	}
+
+	#if sys
+	static function findVbc(key:String):haxe.io.Bytes
+	{
+		#if MODS_ALLOWED
+		var modded:String = Paths.modFolders('data/$key.vbc');
+		if(FileSystem.exists(modded)) return File.getBytes(modded);
+		if(FileSystem.exists(Paths.modsJson(key))) return null; // a mod's .json beats a base .vbc
+		#end
+
+		var path:String = Paths.getPath('data/$key.vbc', BINARY);
+		if(FileSystem.exists(path)) return File.getBytes(path);
+		if(openfl.utils.Assets.exists(path, BINARY)) return openfl.utils.Assets.getBytes(path);
+		return null;
+	}
+	#end
 
 	public static function parseJSONshit(rawJson:String):SwagSong
 	{

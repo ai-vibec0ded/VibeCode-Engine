@@ -10,6 +10,7 @@ Status: early version, build not tested yet.
 * **Vibe Streak**: current and best streak under the meter, saved per song and difficulty when you finish a song.
 * **Potato Mode**: one switch in Graphics for low-end phones. Turning it off restores your previous settings.
 * **AI Coach**: tips in the pause menu about your weakest arrow and early or late hits. It is rule-based and runs on your device, not a language model.
+* **VBC charts**: a compact binary chart format. Use **Save VBC** in the Chart Editor, or run `python tools/json2vbc.py chart.json`. Put `name.vbc` where `name.json` would go; if both exist in the same place, `.vbc` wins, so re-export after editing the JSON. `events.json` can stay as it is. It shrinks files only: note count is still limited by your device's RAM.
 
 ## Template Credits:
 * Ali Alafandy - Templator.

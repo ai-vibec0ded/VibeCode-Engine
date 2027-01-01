@@ -437,6 +437,13 @@ class ChartingState extends MusicBeatState
 			saveLevel();
 		});
 
+		#if sys
+		var saveVbcButton:FlxButton = new FlxButton(320, 280, "Save VBC", function()
+		{
+			saveVbc();
+		});
+		#end
+
 		var reloadSong:FlxButton = new FlxButton(saveButton.x + 90, saveButton.y, "Reload Audio", function()
 		{
 			currentSongName = Paths.formatToSongPath(UI_songTitle.text);
@@ -623,6 +630,9 @@ class ChartingState extends MusicBeatState
 		tab_group_song.add(clear_events);
 		tab_group_song.add(clear_notes);
 		tab_group_song.add(saveButton);
+		#if sys
+		tab_group_song.add(saveVbcButton);
+		#end
 		tab_group_song.add(saveEvents);
 		tab_group_song.add(reloadSong);
 		tab_group_song.add(reloadSongJson);
@@ -3428,6 +3438,32 @@ class ChartingState extends MusicBeatState
 			#end
 		}
 	}
+
+	#if sys
+	private function saveVbc()
+	{
+		if(_song.events != null && _song.events.length > 1) _song.events.sort(sortByTime);
+		var data:haxe.io.Bytes = backend.VBC.encode(_song);
+		var fileName:String = Paths.formatToSongPath(_song.song) + '.vbc';
+
+		#if mobile
+		try
+		{
+			if(!FileSystem.exists('saves')) FileSystem.createDirectory('saves');
+			File.saveBytes('saves/$fileName', data);
+			CoolUtil.showPopUp('$fileName has been saved.', "Success!");
+		}
+		catch(e:haxe.Exception)
+			CoolUtil.showPopUp('$fileName couldn\'t be saved.\n(${e.message})', "Error!");
+		#else
+		_file = new FileReference();
+		_file.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, onSaveComplete);
+		_file.addEventListener(Event.CANCEL, onSaveCancel);
+		_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
+		_file.save(openfl.utils.ByteArray.fromBytes(data), fileName);
+		#end
+	}
+	#end
 
 	function sortByTime(Obj1:Array<Dynamic>, Obj2:Array<Dynamic>):Int
 	{
