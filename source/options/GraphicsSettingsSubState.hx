@@ -25,6 +25,20 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		option.onChange = onChangePotatoMode;
 		addOption(option);
 
+		#if (android || desktop)
+		var option:Option = new Option('Render Video (Beta)',
+			'Freeplay songs are played by botplay and saved as a video\nin the renders folder. No audio. Slower than real time.',
+			'renderVideo',
+			'bool');
+		addOption(option);
+
+		var option:Option = new Option('Render Half Resolution',
+			'Renders at 360p instead of 720p. Faster, smaller file.',
+			'renderHalfRes',
+			'bool');
+		addOption(option);
+		#end
+
 		//I'd suggest using "Low Quality" as an example for making your own option since it is the simplest here
 		var option:Option = new Option('Low Quality', //Name
 			'If checked, disables some background details,\ndecreases loading times and improves performance.', //Description

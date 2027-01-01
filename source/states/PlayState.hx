@@ -299,6 +299,7 @@ class PlayState extends MusicBeatState
 		instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay');
+		if(ClientPrefs.data.renderVideo && !isStoryMode && !chartingMode) startRendering();
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
 
 		// var gameCam:FlxCamera = FlxG.camera;
@@ -1251,6 +1252,12 @@ class PlayState extends MusicBeatState
 		FlxG.sound.music.onComplete = finishSong.bind();
 		vocals.play();
 		opponentVocals.play();
+		if(rendering)
+		{
+			FlxG.sound.music.pause();
+			vocals.pause();
+			opponentVocals.pause();
+		}
 
 		if(startOnTime > 0) setSongTime(startOnTime - 500);
 		startOnTime = 0;
@@ -1627,6 +1634,8 @@ class PlayState extends MusicBeatState
 
 	function resyncVocals():Void
 	{
+		if(rendering) return;
+
 		if(finishTimer != null) return;
 
 		vocals.pause();
@@ -1659,6 +1668,15 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		#if sys
+		if(rendering)
+		{
+			if(!frameDrawn) return; // wait until the last step is on screen
+			frameDrawn = false;
+			if(startedCountdown && !endingSong) videoRenderer.captureFrame();
+		}
+		#end
+
 		if(!inCutscene && !paused && !freezeCamera) {
 			FlxG.camera.followLerp = 2.4 * cameraSpeed * playbackRate;
 			if(!startingSong && !endingSong && boyfriend.getAnimationName().startsWith('idle')) {
@@ -1724,6 +1742,10 @@ class PlayState extends MusicBeatState
 
 		if (startedCountdown && !paused)
 			Conductor.songPosition += FlxG.elapsed * 1000 * playbackRate;
+
+		// rendering has no audio clock, so the song ends by position
+		if (rendering && !startingSong && !endingSong && Conductor.songPosition >= songLength)
+			finishSong();
 
 		if (startingSong)
 		{
@@ -2404,6 +2426,8 @@ class PlayState extends MusicBeatState
 		inCutscene = false;
 		updateTime = false;
 
+		stopRendering();
+
 		deathCounter = 0;
 		seenCutscene = false;
 
@@ -2528,6 +2552,51 @@ class PlayState extends MusicBeatState
 			Paths.image(uiPrefix + rating.image + uiSuffix);
 		for (i in 0...10)
 			Paths.image(uiPrefix + 'num' + i + uiSuffix);
+	}
+
+	// Video rendering
+	var rendering:Bool = false;
+	var frameDrawn:Bool = false;
+	#if sys
+	var videoRenderer:backend.VideoRenderer;
+	#end
+
+	function startRendering():Void
+	{
+		#if sys
+		rendering = true;
+		cpuControlled = true;
+		videoRenderer = new backend.VideoRenderer(Paths.formatToSongPath(SONG.song), ClientPrefs.data.renderHalfRes);
+		FlxG.fixedTimestep = true; // every step is exactly 1/60 s, however slow the device is
+		FlxG.updateFramerate = backend.VideoRenderer.FPS;
+		FlxG.drawFramerate = backend.VideoRenderer.FPS;
+		#end
+	}
+
+	function stopRendering():Void
+	{
+		#if sys
+		if(!rendering) return;
+		rendering = false;
+		videoRenderer.finish();
+		FlxG.fixedTimestep = false;
+		if(ClientPrefs.data.framerate > FlxG.drawFramerate)
+		{
+			FlxG.updateFramerate = ClientPrefs.data.framerate;
+			FlxG.drawFramerate = ClientPrefs.data.framerate;
+		}
+		else
+		{
+			FlxG.drawFramerate = ClientPrefs.data.framerate;
+			FlxG.updateFramerate = ClientPrefs.data.framerate;
+		}
+		#end
+	}
+
+	override function draw()
+	{
+		super.draw();
+		frameDrawn = true;
 	}
 
 	var popUpPool:Array<objects.PopUpSprite> = [];
@@ -3170,6 +3239,7 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+		stopRendering();
 		for (spr in popUpPool) spr.destroy();
 		popUpPool = [];
 

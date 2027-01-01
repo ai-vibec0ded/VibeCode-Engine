@@ -58,6 +58,9 @@
 
 	<classpath name="source" />
 
+	<!-- Android video encoder -->
+	<java path="java" if="android" />
+
 	<!-- __________________________ Game Assets & Etc. __________________________ -->
 
 	<!-- Assets -->
