@@ -143,6 +143,6 @@ class VideoRenderer
 	function report(title:String, message:String):Void
 	{
 		trace('$title: $message');
-		lime.app.Application.current.window.alert(message, title);
+		CoolUtil.showPopUp(message, title); // native dialog on Android
 	}
 }

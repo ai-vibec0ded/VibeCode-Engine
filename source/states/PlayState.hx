@@ -2361,6 +2361,7 @@ class PlayState extends MusicBeatState
 	{
 		if(!ClientPrefs.data.vibeTrail || ClientPrefs.data.lowQuality || boyfriend == null || vibeTrail != null) return;
 		vibeTrail = new flixel.addons.effects.FlxTrail(boyfriend, null, 4, 3, 0.35, 0.07);
+		vibeTrailTarget = boyfriend;
 		insert(members.indexOf(boyfriendGroup), vibeTrail);
 	}
 
@@ -2442,7 +2443,8 @@ class PlayState extends MusicBeatState
 			#if !switch
 			var percent:Float = ratingPercent;
 			if(Math.isNaN(percent)) percent = 0;
-			Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent);
+			if(!renderedRun)
+				Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent);
 			saveVibeBest();
 			#end
 			playbackRate = 1;
@@ -2534,6 +2536,7 @@ class PlayState extends MusicBeatState
 	public var uiGroup:FlxSpriteGroup;
 	public var vibeMeter:objects.VibeMeter;
 	var vibeTrail:flixel.addons.effects.FlxTrail;
+	var vibeTrailTarget:FlxSprite;
 	public var aiCoach:backend.AICoach = new backend.AICoach();
 	// Stores Note Objects in a Group
 	public var noteGroup:FlxTypedGroup<FlxBasic>;
@@ -2556,6 +2559,7 @@ class PlayState extends MusicBeatState
 
 	// Video rendering
 	var rendering:Bool = false;
+	var renderedRun:Bool = false; // stays true after rendering stops
 	var frameDrawn:Bool = false;
 	#if sys
 	var videoRenderer:backend.VideoRenderer;
@@ -2565,6 +2569,7 @@ class PlayState extends MusicBeatState
 	{
 		#if sys
 		rendering = true;
+		renderedRun = true;
 		cpuControlled = true;
 		videoRenderer = new backend.VideoRenderer(Paths.formatToSongPath(SONG.song), ClientPrefs.data.renderHalfRes);
 		FlxG.fixedTimestep = true; // every step is exactly 1/60 s, however slow the device is
@@ -3322,6 +3327,12 @@ class PlayState extends MusicBeatState
 		// VIBE MODE: small HUD bump on every beat
 		if(vibeMeter != null && vibeMeter.active_vibe && camZooming && ClientPrefs.data.camZooms)
 			camHUD.zoom += 0.015;
+
+		if(vibeTrail != null && vibeTrailTarget != boyfriend)
+		{
+			stopVibeTrail();
+			startVibeTrail();
+		}
 
 		characterBopper(curBeat);
 

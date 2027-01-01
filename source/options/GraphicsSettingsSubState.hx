@@ -89,7 +89,8 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			data.antialiasing = data.potatoBackup[1];
 			data.shaders = data.potatoBackup[2];
 			data.splashAlpha = data.potatoBackup[3];
-			data.cacheOnGPU = data.potatoBackup[4];
+			if(data.potatoBackup.length > 4) // backups from older builds have 4 entries
+				data.cacheOnGPU = data.potatoBackup[4];
 			data.potatoBackup = null;
 		}
 		onChangeAntiAliasing();
