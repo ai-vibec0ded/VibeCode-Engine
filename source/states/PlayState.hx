@@ -2530,20 +2530,55 @@ class PlayState extends MusicBeatState
 			Paths.image(uiPrefix + 'num' + i + uiSuffix);
 	}
 
+	var popUpPool:Array<objects.PopUpSprite> = [];
+
+	function getPopUp():objects.PopUpSprite
+	{
+		var spr:objects.PopUpSprite = popUpPool.pop();
+		if(spr == null) return new objects.PopUpSprite();
+
+		spr.setPosition(0, 0);
+		spr.velocity.set();
+		spr.acceleration.set();
+		spr.scale.set(1, 1);
+		spr.alpha = 1;
+		spr.visible = true;
+		return spr;
+	}
+
+	function releasePopUp(spr:objects.PopUpSprite):Void
+	{
+		FlxTween.cancelTweensOf(spr);
+		comboGroup.remove(spr, true);
+		popUpPool.push(spr);
+	}
+
+	function fadePopUp(spr:objects.PopUpSprite, delay:Float):Void
+	{
+		FlxTween.tween(spr, {alpha: 0}, 0.2 / playbackRate, {
+			onComplete: function(tween:FlxTween) releasePopUp(spr),
+			startDelay: delay / playbackRate
+		});
+	}
+
 	private function popUpScore(note:Note = null):Void
 	{
 		var noteDiff:Float = Math.abs(note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset);
 		vocals.volume = 1;
 
 		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
-			for (spr in comboGroup) {
-				spr.destroy();
-				comboGroup.remove(spr);
+			for (spr in comboGroup.members.copy()) {
+				if(spr == null) continue;
+				if(Std.isOfType(spr, objects.PopUpSprite)) releasePopUp(cast spr);
+				else
+				{
+					comboGroup.remove(spr, true);
+					spr.destroy();
+				}
 			}
 		}
 
 		var placement:Float = FlxG.width * 0.35;
-		var rating:FlxSprite = new FlxSprite();
 		var score:Int = 350;
 
 		//tryna do MS based judgment due to popular demand
@@ -2580,6 +2615,7 @@ class PlayState extends MusicBeatState
 		}
 
 		if(ClientPrefs.data.popUpRating) {
+		var rating:objects.PopUpSprite = getPopUp();
 		rating.loadGraphic(Paths.image(uiPrefix + daRating.image + uiSuffix));
 		rating.screenCenter();
 		rating.x = placement - 40;
@@ -2592,31 +2628,12 @@ class PlayState extends MusicBeatState
 		rating.y -= ClientPrefs.data.comboOffset[1];
 		rating.antialiasing = antialias;
 
-		var comboSpr:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'combo' + uiSuffix));
-		comboSpr.screenCenter();
-		comboSpr.x = placement;
-		comboSpr.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
-		comboSpr.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
-		comboSpr.visible = (!ClientPrefs.data.hideHud && showCombo);
-		comboSpr.x += ClientPrefs.data.comboOffset[0];
-		comboSpr.y -= ClientPrefs.data.comboOffset[1];
-		comboSpr.antialiasing = antialias;
-		comboSpr.y += 60;
-		comboSpr.velocity.x += FlxG.random.int(1, 10) * playbackRate;
 		comboGroup.add(rating);
 
 		if (!PlayState.isPixelStage)
-		{
 			rating.setGraphicSize(Std.int(rating.width * 0.7));
-			comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7));
-		}
 		else
-		{
 			rating.setGraphicSize(Std.int(rating.width * daPixelZoom * 0.85));
-			comboSpr.setGraphicSize(Std.int(comboSpr.width * daPixelZoom * 0.85));
-		}
-
-		comboSpr.updateHitbox();
 		rating.updateHitbox();
 
 		var seperatedScore:Array<Int> = [];
@@ -2630,12 +2647,10 @@ class PlayState extends MusicBeatState
 
 		var daLoop:Int = 0;
 		var xThing:Float = 0;
-		if (showCombo)
-			comboGroup.add(comboSpr);
-
 		for (i in seperatedScore)
 		{
-			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
+			var numScore:objects.PopUpSprite = getPopUp();
+			numScore.loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
 			numScore.screenCenter();
 			numScore.x = placement + (43 * daLoop) - 90 + ClientPrefs.data.comboOffset[2];
 			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
@@ -2650,34 +2665,40 @@ class PlayState extends MusicBeatState
 			numScore.visible = !ClientPrefs.data.hideHud;
 			numScore.antialiasing = antialias;
 
-			//if (combo >= 10 || combo == 0)
-			if(showComboNum)
-				comboGroup.add(numScore);
-
-			FlxTween.tween(numScore, {alpha: 0}, 0.2 / playbackRate, {
-				onComplete: function(tween:FlxTween)
-				{
-					numScore.destroy();
-				},
-				startDelay: Conductor.crochet * 0.002 / playbackRate
-			});
-
 			daLoop++;
 			if(numScore.x > xThing) xThing = numScore.x;
-		}
-		comboSpr.x = xThing + 50;
-		FlxTween.tween(rating, {alpha: 0}, 0.2 / playbackRate, {
-			startDelay: Conductor.crochet * 0.001 / playbackRate
-		});
 
-		FlxTween.tween(comboSpr, {alpha: 0}, 0.2 / playbackRate, {
-			onComplete: function(tween:FlxTween)
+			//if (combo >= 10 || combo == 0)
+			if(showComboNum)
 			{
-				comboSpr.destroy();
-				rating.destroy();
-			},
-			startDelay: Conductor.crochet * 0.002 / playbackRate
-		});
+				comboGroup.add(numScore);
+				fadePopUp(numScore, Conductor.crochet * 0.002);
+			}
+			else popUpPool.push(numScore);
+		}
+
+		if (showCombo)
+		{
+			var comboSpr:objects.PopUpSprite = getPopUp();
+			comboSpr.loadGraphic(Paths.image(uiPrefix + 'combo' + uiSuffix));
+			comboSpr.screenCenter();
+			comboSpr.x = xThing + 50;
+			comboSpr.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
+			comboSpr.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
+			comboSpr.velocity.x += FlxG.random.int(1, 10) * playbackRate;
+			comboSpr.y -= ClientPrefs.data.comboOffset[1];
+			comboSpr.y += 60;
+			comboSpr.visible = !ClientPrefs.data.hideHud;
+			comboSpr.antialiasing = antialias;
+
+			if (!PlayState.isPixelStage) comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7));
+			else comboSpr.setGraphicSize(Std.int(comboSpr.width * daPixelZoom * 0.85));
+			comboSpr.updateHitbox();
+
+			comboGroup.add(comboSpr);
+			fadePopUp(comboSpr, Conductor.crochet * 0.002);
+		}
+		fadePopUp(rating, Conductor.crochet * 0.001);
 	}
 	}
 
@@ -3149,6 +3170,9 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+		for (spr in popUpPool) spr.destroy();
+		popUpPool = [];
+
 		#if LUA_ALLOWED
 		for (lua in luaArray)
 		{

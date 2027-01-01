@@ -12,6 +12,9 @@ Status: early version, build not tested yet.
 * **AI Coach**: tips in the pause menu about your weakest arrow and early or late hits. It is rule-based and runs on your device, not a language model.
 * **VBC charts**: a compact binary chart format. Use **Save VBC** in the Chart Editor, or run `python tools/json2vbc.py chart.json`. Put `name.vbc` where `name.json` would go; if both exist in the same place, `.vbc` wins, so re-export after editing the JSON. `events.json` can stay as it is. It shrinks files only: note count is still limited by your device's RAM.
 
+## Performance
+* Rating, combo and number pop-ups are recycled instead of being created and destroyed on every hit.
+
 ## Template Credits:
 * Ali Alafandy - Templator.
 
