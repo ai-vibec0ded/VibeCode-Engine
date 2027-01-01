@@ -2510,6 +2510,7 @@ class PlayState extends MusicBeatState
 	public var uiGroup:FlxSpriteGroup;
 	public var vibeMeter:objects.VibeMeter;
 	var vibeTrail:flixel.addons.effects.FlxTrail;
+	public var aiCoach:backend.AICoach = new backend.AICoach();
 	// Stores Note Objects in a Group
 	public var noteGroup:FlxTypedGroup<FlxBasic>;
 
@@ -2916,6 +2917,9 @@ class PlayState extends MusicBeatState
 			stopVibeTrail();
 		}
 
+		if(note == null || (!note.isSustainNote && !note.hitCausesMiss))
+			aiCoach.addMiss(direction);
+
 		var subtract:Float = 0.05;
 		if(note != null) subtract = note.missHealth;
 
@@ -3104,6 +3108,7 @@ class PlayState extends MusicBeatState
 
 		if (!note.isSustainNote)
 		{
+			if(!cpuControlled) aiCoach.addHit((note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset) / playbackRate);
 			combo++;
 			if(combo > 9999) combo = 9999;
 			popUpScore(note);

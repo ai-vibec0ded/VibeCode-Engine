@@ -126,6 +126,14 @@ class PauseSubState extends MusicBeatSubstate
 		FlxTween.tween(levelDifficulty, {alpha: 1, y: levelDifficulty.y + 5}, 0.4, {ease: FlxEase.quartInOut, startDelay: 0.5});
 		FlxTween.tween(blueballedTxt, {alpha: 1, y: blueballedTxt.y + 5}, 0.4, {ease: FlxEase.quartInOut, startDelay: 0.7});
 
+		if(ClientPrefs.data.aiCoach)
+		{
+			var coachText:FlxText = new FlxText(FlxG.width - 440, 180, 420, 'AI COACH\n' + PlayState.instance.aiCoach.tip(), 20);
+			coachText.setFormat(Paths.font('vcr.ttf'), 20, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			coachText.scrollFactor.set();
+			add(coachText);
+		}
+
 		grpMenuShit = new FlxTypedGroup<Alphabet>();
 		add(grpMenuShit);
 

@@ -89,6 +89,12 @@ class VisualsUISubState extends BaseOptionsMenu
 			'vibeTrail',
 			'bool');
 		addOption(option);
+
+		var option:Option = new Option('AI Coach',
+			'Shows tips about your timing and misses in the pause menu.',
+			'aiCoach',
+			'bool');
+		addOption(option);
 		
 		var option:Option = new Option('Time Bar:',
 			"What should the Time Bar display?",

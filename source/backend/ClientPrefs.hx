@@ -41,6 +41,7 @@ import states.TitleState;
 	public var hideHud:Bool = false;
 	public var vibeMeter:Bool = true;
 	public var vibeTrail:Bool = true;
+	public var aiCoach:Bool = true;
 	public var potatoMode:Bool = false;
 	public var potatoBackup:Array<Dynamic> = null; // settings to restore when Potato Mode is turned off
 	public var noteOffset:Int = 0;
