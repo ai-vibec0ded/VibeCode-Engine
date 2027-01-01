@@ -47,7 +47,7 @@ class OutdatedState extends MusicBeatState
 			if (controls.ACCEPT)
 			{
 				leftState = true;
-				CoolUtil.browserLoad("https://github.com/veryneeby12-source/VibeCode-Engine/releases");
+				CoolUtil.browserLoad("https://github.com/ai-vibec0ded/VibeCode-Engine/releases");
 			}
 			else if(controls.BACK)
 			{
