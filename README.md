@@ -14,6 +14,8 @@ Status: early version, build not tested yet.
 
 * **Video Rendering (beta)**: turn on **Render Video** in Options > Video Rendering, then play a song from Freeplay. Botplay plays it and the video is saved in `renders/`, without audio. Desktop needs FFmpeg; Android uses the phone's encoder. **Half Resolution** gives 360p instead of 720p. Turn the option off to play normally.
 
+* **VibeBot**: an offline chat bot, opened with **CHAT BOT** in the main menu. It is scripted, not a real AI: replies are mixed from prewritten parts, giving over 100,000 combinations.
+
 ## Performance
 * Rating, combo and number pop-ups are recycled instead of being created and destroyed on every hit.
 

@@ -107,6 +107,10 @@ class MainMenuState extends MusicBeatState
 		fnfVer.scrollFactor.set();
 		fnfVer.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(fnfVer);
+		chatButton = new FlxText(FlxG.width - 260, 16, 250, 'CHAT BOT' #if desktop + ' [T]' #end, 24);
+		chatButton.scrollFactor.set();
+		chatButton.setFormat("VCR OSD Mono", 24, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		add(chatButton);
 		changeItem();
 
 		#if ACHIEVEMENTS_ALLOWED
@@ -130,6 +134,7 @@ class MainMenuState extends MusicBeatState
 	}
 
 	var selectedSomethin:Bool = false;
+	var chatButton:FlxText;
 
 	override function update(elapsed:Float)
 	{
@@ -138,6 +143,13 @@ class MainMenuState extends MusicBeatState
 			FlxG.sound.music.volume += 0.5 * elapsed;
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.volume += 0.5 * elapsed;
+		}
+
+		if (!selectedSomethin && (FlxG.keys.justPressed.T || (FlxG.mouse.justPressed && FlxG.mouse.overlaps(chatButton, chatButton.camera))))
+		{
+			selectedSomethin = true;
+			FlxG.sound.play(Paths.sound('confirmMenu'));
+			MusicBeatState.switchState(new ChatState());
 		}
 
 		if (!selectedSomethin)
