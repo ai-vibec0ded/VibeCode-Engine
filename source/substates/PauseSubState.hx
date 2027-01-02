@@ -137,6 +137,10 @@ class PauseSubState extends MusicBeatSubstate
 		grpMenuShit = new FlxTypedGroup<Alphabet>();
 		add(grpMenuShit);
 
+		var game:PlayState = PlayState.instance;
+		if(ClientPrefs.data.songMap && game.songLength > 0)
+			add(new objects.SongMap((FlxG.width - 600) / 2, FlxG.height - 30, Conductor.songPosition, game.songLength, game.missTimes));
+
 		missingTextBG = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
 		missingTextBG.scale.set(FlxG.width, FlxG.height);
 		missingTextBG.updateHitbox();

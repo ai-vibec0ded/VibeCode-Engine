@@ -96,6 +96,18 @@ class VisualsUISubState extends BaseOptionsMenu
 			'bool');
 		addOption(option);
 		
+		var option:Option = new Option('Ghost Race',
+			'Shows your score lead or gap against your best finished run.',
+			'ghostRace',
+			'bool');
+		addOption(option);
+
+		var option:Option = new Option('Song Map',
+			'Shows your progress and where you missed in the pause menu.',
+			'songMap',
+			'bool');
+		addOption(option);
+
 		var option:Option = new Option('Time Bar:',
 			"What should the Time Bar display?",
 			'timeBarType',

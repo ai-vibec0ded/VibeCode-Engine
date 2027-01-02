@@ -42,6 +42,8 @@ import states.TitleState;
 	public var vibeMeter:Bool = true;
 	public var vibeTrail:Bool = true;
 	public var aiCoach:Bool = true;
+	public var ghostRace:Bool = true;
+	public var songMap:Bool = true;
 	public var renderVideo:Bool = false;
 	public var renderHalfRes:Bool = true;
 	public var potatoMode:Bool = false;

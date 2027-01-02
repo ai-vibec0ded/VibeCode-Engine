@@ -230,7 +230,7 @@ class PlayState extends MusicBeatState
 
 	public var inCutscene:Bool = false;
 	public var skipCountdown:Bool = false;
-	var songLength:Float = 0;
+	public var songLength:Float = 0;
 
 	public var boyfriendCameraOffset:Array<Float> = null;
 	public var opponentCameraOffset:Array<Float> = null;
@@ -580,6 +580,7 @@ class PlayState extends MusicBeatState
 			vibeMeter = new objects.VibeMeter(20, FlxG.height * 0.5, getVibeBest());
 			uiGroup.add(vibeMeter);
 		}
+		createGhostRace();
 		if(ClientPrefs.data.downScroll)
 			botplayTxt.y = timeBar.y - 78;
 
@@ -1693,6 +1694,7 @@ class PlayState extends MusicBeatState
 
 		super.update(elapsed);
 		if(vibeCutscene != null) updateVibeCutscene(elapsed);
+		updateGhostRace();
 
 		setOnScripts('curDecStep', curDecStep);
 		setOnScripts('curDecBeat', curDecBeat);
@@ -2392,6 +2394,37 @@ class PlayState extends MusicBeatState
 		FlxG.save.flush();
 	}
 
+	function createGhostRace():Void
+	{
+		if(!ClientPrefs.data.ghostRace || cpuControlled || practiceMode || chartingMode || renderedRun) return;
+
+		var key:String = Mods.currentModDirectory + '/' + songName + Difficulty.getFilePath();
+		if(playbackRate != 1) key += '@' + playbackRate;
+		ghostRace = new backend.GhostRace(key);
+
+		ghostTxt = new FlxText(FlxG.width - 340, FlxG.height * 0.5, 320, ghostRace.text(), 20);
+		ghostTxt.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		ghostTxt.scrollFactor.set();
+		ghostTxt.visible = !ClientPrefs.data.hideHud;
+		uiGroup.add(ghostTxt);
+	}
+
+	function updateGhostRace():Void
+	{
+		if(ghostRace == null || startingSong || endingSong || paused || isDead) return;
+		if(!ghostRace.record(Conductor.songPosition, songScore)) return;
+
+		ghostTxt.text = ghostRace.text();
+		ghostTxt.color = ghostRace.isAhead() ? FlxColor.LIME : FlxColor.RED;
+	}
+
+	function saveGhostRace():Void
+	{
+		// scripts can switch these on mid-song, so check again
+		if(ghostRace == null || cpuControlled || practiceMode) return;
+		ghostRace.save(songScore);
+	}
+
 	public function endSong()
 	{
 		#if mobile
@@ -2447,6 +2480,7 @@ class PlayState extends MusicBeatState
 			if(!renderedRun)
 				Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent);
 			saveVibeBest();
+			saveGhostRace();
 			#end
 			playbackRate = 1;
 
@@ -2538,6 +2572,9 @@ class PlayState extends MusicBeatState
 	public var vibeMeter:objects.VibeMeter;
 	var vibeTrail:flixel.addons.effects.FlxTrail;
 	var vibeTrailTarget:FlxSprite;
+	var ghostRace:backend.GhostRace;
+	var ghostTxt:FlxText;
+	public var missTimes:Array<Float> = []; // for the pause menu Song Map
 	public var aiCoach:backend.AICoach = new backend.AICoach();
 	// Stores Note Objects in a Group
 	public var noteGroup:FlxTypedGroup<FlxBasic>;
@@ -3142,7 +3179,11 @@ class PlayState extends MusicBeatState
 
 		health -= subtract * healthLoss;
 		if(!practiceMode) songScore -= 10;
-		if(!endingSong) songMisses++;
+		if(!endingSong)
+		{
+			songMisses++;
+			missTimes.push(note != null ? note.strumTime : Conductor.songPosition);
+		}
 		totalPlayed++;
 		RecalculateRating(true);
 

@@ -8,6 +8,8 @@ Status: early version, build not tested yet.
 * **Vibe Meter**: hit 25 notes without missing to enter VIBE MODE (color-cycling meter and HUD beat bump). Visual only. Toggle it in Visuals and UI. Lua/HScript callback: `onVibeMode`.
 * **Vibe Trail**: afterimages behind your character during VIBE MODE. Toggle it in Visuals and UI.
 * **Vibe Streak**: current and best streak under the meter, saved per song and difficulty when you finish a song.
+* **Ghost Race**: race your own best run. A live +/- shows your score against it, second by second. Saved per mod, song, difficulty and playback rate when you finish a song. Off in Botplay, Practice and charting.
+* **Song Map**: a timeline in the pause menu with your progress and a red mark for each place you missed.
 * **Potato Mode**: one switch in Graphics for low-end phones. It also turns on GPU Caching to save RAM. Turning it off restores your previous settings.
 * **AI Coach**: tips in the pause menu about your weakest arrow and early or late hits. It is rule-based and runs on your device, not a language model.
 * **VBC charts**: a compact binary chart format. Use **Save VBC** in the Chart Editor, or run `python tools/json2vbc.py chart.json`. Put `name.vbc` where `name.json` would go; if both exist in the same place, `.vbc` wins, so re-export after editing the JSON. `events.json` can stay as it is. It shrinks files only: note count is still limited by your device's RAM.
